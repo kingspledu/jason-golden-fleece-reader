@@ -1097,8 +1097,8 @@
           <button class="btn active" id="vocabToggle" type="button" title="Toggle vocabulary hints">📖 Vocab ON</button>
         </div>
 
-        <!-- View Settings (12pt~70pt + Vocab 0.8x~8.0x) -->
-        <button class="btn" id="viewSettingsBtn" type="button" title="보기 설정 (글자 12~70pt · 단어카드 0.8~8배)">⚙️ 보기 설정</button>
+        <!-- View Settings (12pt~40pt + Vocab 0.8x~8.0x) -->
+        <button class="btn" id="viewSettingsBtn" type="button" title="보기 설정 (글자 12~40pt · 단어카드 0.8~8배)">⚙️ 보기 설정</button>
 
         <!-- Theme -->
         <div class="ctrl-group" role="group" aria-label="Color theme">
@@ -1353,7 +1353,7 @@
   <div class="settings-popover" id="settingsPopover" role="dialog" aria-label="보기 설정">
     <div class="settings-row">
       <div class="settings-label"><span>본문 글자 크기</span><span id="fsRangeVal">16pt</span></div>
-      <input type="range" id="fsRange" min="12" max="70" step="1" value="16" />
+      <input type="range" id="fsRange" min="12" max="40" step="1" value="16" />
     </div>
     <div class="settings-row">
       <div class="settings-label"><span>단어카드 크기</span><span id="vocabScaleVal">1.0×</span></div>
@@ -1684,7 +1684,7 @@
     let vocabScale = parseFloat(localStorage.getItem('jason_vocab_scale') || '1.0');
 
     function applyTypography() {
-      readerPt = Math.max(12, Math.min(70, readerPt));
+      readerPt = Math.max(12, Math.min(40, readerPt));
       vocabScale = Math.max(0.8, Math.min(8.0, vocabScale));
       document.documentElement.style.setProperty('--reader-font-size', readerPt + 'pt');
       document.documentElement.style.setProperty('--font-size', Math.round(readerPt * 1.18) + 'px');
