@@ -687,11 +687,11 @@
 
   <main class="char-page-main">
     <section class="char-hero">
-      <div class="char-hero-eyebrow">Character Consistency Bible · Warm Watercolor &amp; Gouache</div>
-      <h1>Character Consistency Sheet — Jason and the Golden Fleece</h1>
+      <div class="char-hero-eyebrow">Character Consistency Bible · Photorealistic 35mm Kodak Film</div>
+      <h1>Character Consistency Sheet (실사풍 · 고대 그리스)</h1>
       <p>
         원문의 실제 묘사(외짝 신발을 신은 제이슨, 반인반마 현자 케이론, 마법사 공주 메데이아, 눈먼 예언자 피네우스 등)를 바탕으로
-        <strong>주요 등장인물 10명</strong>의 얼굴·헤어·체형·의상·상대 신장을 16:9 단독 턴어라운드 시트와 전체 키 비교 라인업으로 고정한 일관성 페이지입니다.
+        <strong>주요 등장인물 10명</strong>의 얼굴·헤어·체형·의상·상대 신장을 <strong>35mm 실사 영화 스틸 스타일</strong>의 16:9 단독 턴어라운드 시트와 전체 키 비교 라인업으로 고정한 일관성 페이지입니다.
         각 카드의 파트 배지를 누르면 원문 읽기 페이지의 해당 장면으로 바로 이동합니다.
       </p>
     </section>
@@ -839,14 +839,14 @@
           `;
         }).join('');
 
-        heightStack.innerHTML = `
+        heightStack.innerHTML = sheetsHtml + `
           <article class="height-scale-card">
             <h3>전 등장인물 10명 신장 스케일 비교 (cm)</h3>
             <p class="scale-sub">반인반마 켄타우로스 케이론(215cm)과 거구 영웅 헤라클레스(194cm)부터 소년 프릭소스(142cm)까지 전체 10명의 상대 신장 기준표입니다.</p>
             <div class="height-bars">${barsHtml}</div>
             <div class="h-names-row">${namesHtml}</div>
           </article>
-        ` + sheetsHtml;
+        `;
       }
 
       document.querySelectorAll('.filter-pill').forEach(btn => {
