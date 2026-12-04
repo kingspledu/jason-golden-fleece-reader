@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>배경 일관성 시트 — Jason and the Golden Fleece</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF7F0;
+      --surface: #FFFFFF;
+      --surface-alt: #F3EDE0;
+      --text: #22262E;
+      --text-muted: #5A6270;
+      --heading: #162B4D;
+      --accent: #B8860B;
+      --accent-soft: rgba(184, 134, 11, 0.14);
+      --accent-border: rgba(184, 134, 11, 0.35);
+      --navy-soft: rgba(27, 54, 93, 0.08);
+      --border: #E5DEC9;
+      --shadow: 0 8px 30px rgba(22, 43, 77, 0.07);
+    }
+    [data-theme="sepia"] {
+      --bg: #F4ECD8; --surface: #FBF6E9; --surface-alt: #EBE0C6;
+      --text: #3B2F23; --text-muted: #6E5D4B; --heading: #4A2E14;
+      --accent: #A67312; --accent-soft: rgba(166,115,18,0.15);
+      --accent-border: rgba(166,115,18,0.4); --navy-soft: rgba(91,58,29,0.08);
+      --border: #DDD0B4;
+    }
+    [data-theme="dark"] {
+      --bg: #121721; --surface: #1A2230; --surface-alt: #222C3E;
+      --text: #E5E9F0; --text-muted: #9BA7B9; --heading: #F3D17A;
+      --accent: #E5B84B; --accent-soft: rgba(229,184,75,0.16);
+      --accent-border: rgba(229,184,75,0.38); --navy-soft: rgba(143,180,232,0.12);
+      --border: #2C374B; --shadow: 0 10px 34px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      line-height: 1.6; min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 900;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand {
+      display: flex; align-items: center; gap: 9px;
+      font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 1rem;
+      color: var(--heading); text-decoration: none;
+    }
+    .brand-tag {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.74rem; font-weight: 700;
+      padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    }
+    .ctrl-group {
+      display: inline-flex; align-items: center; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px;
+    }
+    .btn {
+      appearance: none; border: none; background: transparent; color: var(--text);
+      font-family: inherit; font-size: 0.84rem; font-weight: 600; padding: 6px 11px;
+      border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--navy-soft); }
+    .btn.active { background: var(--surface); color: var(--heading); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .nav-btn { border: 1px solid var(--border); background: var(--surface); color: var(--heading); }
+    .nav-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 80px; }
+    .hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: var(--shadow); padding: 28px 34px; margin-bottom: 24px;
+      background-image: radial-gradient(circle at top right, var(--accent-soft), transparent 60%);
+    }
+    .eyebrow {
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 6px;
+    }
+    .hero h1 { font-family: 'Cinzel', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2.05rem); color: var(--heading); margin-bottom: 8px; }
+    .hero p { font-size: 0.92rem; color: var(--text-muted); max-width: 780px; }
+
+    .bg-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); gap: 24px;
+    }
+    @media (max-width: 620px) { .bg-grid { grid-template-columns: 1fr; } }
+    .bg-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .bg-img-wrap { aspect-ratio: 16 / 9; background: #7f8285; overflow: hidden; cursor: zoom-in; }
+    .bg-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+    .bg-img-wrap:hover img { transform: scale(1.03); }
+    .bg-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .bg-title { font-family: 'Cinzel', Georgia, serif; font-size: 1.2rem; color: var(--heading); }
+    .bg-ko { font-size: 0.84rem; font-weight: 700; color: var(--accent); }
+    .bg-desc { font-size: 0.86rem; color: var(--text); line-height: 1.6; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      text-decoration: none; font-size: 0.74rem; font-weight: 700; color: var(--text-muted);
+      background: var(--surface-alt); border: 1px solid var(--border); padding: 3px 9px; border-radius: 6px;
+    }
+    .chip:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--heading); }
+    .bg-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+    .copy-btn {
+      font-family: inherit; font-size: 0.78rem; font-weight: 600; padding: 6px 12px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text); cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--heading); }
+
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(12,14,18,0.85); backdrop-filter: blur(6px);
+      z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 24px;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .lightbox.open { opacity: 1; pointer-events: auto; }
+    .lightbox-inner { max-width: 1140px; width: 100%; background: var(--surface); border-radius: 16px; overflow: hidden; }
+    .lightbox-inner img { width: 100%; height: auto; display: block; }
+    .lb-cap { padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lb-close { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); width: 34px; height: 34px; border-radius: 9px; font-size: 1.25rem; cursor: pointer; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1B2434; color: #FAF6EE; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.84rem; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 1500;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="btn nav-btn" href="index.html">← 원문 읽기</a>
+        <a class="btn nav-btn" href="characters.html">🎭 캐릭터 시트</a>
+        <a class="brand" href="index.html">
+          <span>Jason &amp; the Golden Fleece</span>
+          <span class="brand-tag">배경 4뷰 시트</span>
+        </a>
+      </div>
+      <div class="topbar-right">
+        <div class="ctrl-group">
+          <button class="btn active" data-theme-btn="light" type="button">☀️</button>
+          <button class="btn" data-theme-btn="sepia" type="button">📜</button>
+          <button class="btn" data-theme-btn="dark" type="button">🌙</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Background Consistency Bible · Photorealistic 35mm Kodak Film</div>
+      <h1>Location Consistency Sheets (핵심 배경 6곳 · 4뷰)</h1>
+      <p>
+        이야기의 주요 무대 6곳(펠리온산, 이올코스, 아르고호와 부딪치는 바위, 콜키스, 황금 양털 성림, 코린토스)을 <strong>35mm 실사 4뷰 로케이션 시트</strong>로 고정했습니다.
+        모든 장면 삽화(44장면)가 동일한 건축 양식·지형·자연광을 유지하도록 영문 배경 토큰을 주입합니다.
+      </p>
+    </section>
+    <section class="bg-grid" id="bgGrid"></section>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <img id="lbImg" alt="배경 확대" />
+      <div class="lb-cap">
+        <strong id="lbTitle"></strong>
+        <button class="lb-close" id="lbClose" type="button">&times;</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="data/backgrounds_ui.js?v=20261204"></script>
+  <script>
+    (() => {
+      const themeBtns = document.querySelectorAll('[data-theme-btn]');
+      function setTheme(t) {
+        const v = ['light', 'sepia', 'dark'].includes(t) ? t : 'light';
+        document.documentElement.setAttribute('data-theme', v);
+        localStorage.setItem('jason_theme', v);
+        themeBtns.forEach(b => b.classList.toggle('active', b.dataset.themeBtn === v));
+      }
+      setTheme(localStorage.getItem('jason_theme') || 'light');
+      themeBtns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeBtn)));
+
+      const grid = document.getElementById('bgGrid');
+      const locs = window.BACKGROUND_DATA.locations;
+      grid.innerHTML = locs.map(l => `
+        <article class="bg-card">
+          <div class="bg-img-wrap" data-src="${l.sheet}" data-title="${l.koName} (${l.name})">
+            <img src="${l.sheet}" alt="${l.koName} 배경 4뷰 시트" loading="lazy" />
+          </div>
+          <div class="bg-body">
+            <h2 class="bg-title">${l.name}</h2>
+            <div class="bg-ko">${l.koName}</div>
+            <p class="bg-desc">${l.desc}</p>
+            <div class="chips">${l.sections.map(s => `<a class="chip" href="index.html#${s.id}">${s.label} ↗</a>`).join('')}</div>
+            <div class="bg-footer">
+              <button class="copy-btn" type="button" data-token="${l.token.replace(/"/g, '&quot;')}">📋 영문 배경 토큰 복사</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lbImg');
+      const lbTitle = document.getElementById('lbTitle');
+      const toast = document.getElementById('toast');
+      let tmr = null;
+      function showToast(m) {
+        toast.textContent = m; toast.classList.add('show');
+        clearTimeout(tmr); tmr = setTimeout(() => toast.classList.remove('show'), 2000);
+      }
+
+      grid.addEventListener('click', async e => {
+        const btn = e.target.closest('.copy-btn');
+        if (btn) {
+          await navigator.clipboard.writeText(btn.dataset.token);
+          showToast('배경 영문 토큰을 복사했습니다.');
+          return;
+        }
+        const wrap = e.target.closest('.bg-img-wrap');
+        if (wrap) {
+          lbImg.src = wrap.dataset.src;
+          lbTitle.textContent = wrap.dataset.title;
+          lb.classList.add('open');
+        }
+      });
+      document.getElementById('lbClose').addEventListener('click', () => lb.classList.remove('open'));
+      lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+    })();
+  </script>
+</body>
+</html>

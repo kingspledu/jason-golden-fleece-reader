@@ -703,6 +703,183 @@
       color: var(--text);
     }
 
+    /* Scene Illustrations (Scroll Mode) */
+    .scene-figure {
+      margin: 26px 0 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+    .scene-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+    }
+    .scene-figure figcaption {
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+    }
+    body.illus-off .scene-figure {
+      display: none !important;
+    }
+
+    /* Picture-Book Spread Mode (가로모드) */
+    .spread-shell {
+      display: none;
+      position: fixed;
+      inset: 54px 0 0 0;
+      z-index: 400;
+      background: var(--bg);
+      grid-template-columns: 56% 44%;
+    }
+    body.mode-spread .layout { display: none; }
+    body.mode-spread .spread-shell { display: grid; }
+    body.is-fullscreen .topbar {
+      transform: translateY(-100%);
+      transition: transform 0.22s ease;
+    }
+    body.is-fullscreen.menu-open .topbar {
+      transform: translateY(0);
+    }
+    body.is-fullscreen .spread-shell {
+      inset: 0;
+    }
+    .fs-menu-btn {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 1100;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--accent-border);
+      color: var(--heading);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+    body.is-fullscreen .fs-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
+
+    .spread-left {
+      position: relative;
+      overflow: hidden;
+      background: #0E1117;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+    }
+    .spread-left img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      will-change: transform;
+    }
+    .spread-zoom-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 19, 28, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F1EA;
+      font-size: 0.76rem;
+    }
+    .spread-zoom-bar button {
+      background: transparent;
+      border: none;
+      color: #F4F1EA;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .spread-zoom-bar button:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .spread-right {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      min-height: 0;
+    }
+    .spread-header {
+      padding: 16px 24px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .spread-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .spread-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--heading);
+      font-weight: 700;
+    }
+    .spread-verse-wrap {
+      flex: 1;
+      overflow-y: auto;
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
+      padding: 26px 32px;
+    }
+    .spread-verse-wrap p {
+      font-family: 'Lora', Georgia, serif;
+      font-size: calc(var(--font-size) * 1.04);
+      line-height: var(--line-height);
+      margin-bottom: 1em;
+      color: var(--text);
+    }
+    .spread-nav {
+      padding: 12px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .spread-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: 48vh 1fr;
+      }
+      .spread-right { border-left: none; border-top: 1px solid var(--border); }
+    }
+
     /* Mobile TOC Drawer Button */
     .mobile-toc-btn {
       display: none;
@@ -770,7 +947,14 @@
       </a>
 
       <div class="controls">
-        <a class="btn btn-accent" href="characters.html" style="text-decoration:none;" title="캐릭터 일관성 시트 보기">🎭 캐릭터 시트</a>
+        <a class="btn" href="characters.html" style="text-decoration:none;" title="캐릭터 일관성 시트">🎭 캐릭터</a>
+        <a class="btn" href="backgrounds.html" style="text-decoration:none;" title="배경 일관성 시트">🏛️ 배경</a>
+        <div class="ctrl-group" role="group" aria-label="읽기 모드">
+          <button class="btn active" id="modeScrollBtn" type="button" title="스크롤 모드">📜 스크롤</button>
+          <button class="btn" id="modeSpreadBtn" type="button" title="그림책 가로모드">📖 가로모드</button>
+        </div>
+        <button class="btn active" id="illusToggle" type="button" title="삽화 표시 전환">🖼️ 삽화</button>
+        <button class="btn" id="fullscreenBtn" type="button" title="전체화면">⛶ 전체화면</button>
         <button class="btn mobile-toc-btn" id="mobileTocBtn" type="button" title="Chapters">☰ Chapters</button>
 
         <!-- Read Aloud -->
@@ -1041,6 +1225,36 @@
     </main>
   </div>
 
+  <!-- Fullscreen Floating Menu Toggle -->
+  <button class="fs-menu-btn" id="fsMenuBtn" type="button">☰ 메뉴</button>
+
+  <!-- Picture-Book Spread View (가로모드) -->
+  <section class="spread-shell" id="spreadShell" aria-label="Picture-Book Spread Mode">
+    <div class="spread-left" id="spreadLeft">
+      <img id="spreadImg" alt="Scene Illustration" />
+      <div class="spread-zoom-bar">
+        <button type="button" id="zoomOutBtn">−</button>
+        <span id="zoomLabel">100%</span>
+        <button type="button" id="zoomInBtn">+</button>
+        <button type="button" id="zoomResetBtn">↺</button>
+      </div>
+    </div>
+    <div class="spread-right">
+      <div class="spread-header">
+        <div>
+          <div class="spread-title" id="spreadTitle">Scene 1</div>
+        </div>
+        <span class="spread-badge" id="spreadCounter">1 / 44</span>
+      </div>
+      <div class="spread-verse-wrap" id="spreadVerseWrap"></div>
+      <div class="spread-nav">
+        <button class="btn" id="spreadPrevBtn" type="button">← 이전 장면</button>
+        <button class="btn btn-accent" id="spreadSpeakBtn" type="button">🔊 이 장면 듣기</button>
+        <button class="btn" id="spreadNextBtn" type="button">다음 장면 →</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Vocabulary Popover -->
   <div class="vocab-popover" id="vocabPopover" role="dialog" aria-live="polite">
     <div class="vocab-pop-head">
@@ -1051,6 +1265,8 @@
     <div class="vocab-pop-en" id="vocabWordEn"></div>
   </div>
 
+  <script src="data/scenes_data.js?v=20261204"></script>
+  <script src="data/illustrations_manifest.js?v=20261204"></script>
   <script>
     // --- Vocabulary Dictionary ---
     const VOCAB = {
@@ -1377,6 +1593,181 @@
     });
     tocLinks.forEach(link => {
       link.addEventListener('click', () => sidebar.classList.remove('open'));
+    });
+
+    // --- 9. Progressive Scene Illustrations, Spread Mode (가로모드), Pinch-Zoom & Fullscreen ---
+    const SCENES = window.SCENES_DATA || [];
+    const MANIFEST = window.GENERATED_SCENES || {};
+
+    // Inject [Illustration] -> [Text] in Scroll Mode for every generated scene
+    SCENES.forEach((sc, sIdx) => {
+      if (!MANIFEST[sc.id]) return;
+      const firstP = storyParagraphs[sc.startP];
+      if (!firstP) return;
+      const fig = document.createElement('figure');
+      fig.className = 'scene-figure';
+      fig.dataset.sceneIdx = sIdx;
+      fig.innerHTML = `
+        <img src="illustrations/${sc.id}.png" alt="${sc.title}" loading="lazy" />
+        <figcaption>
+          <span>Scene ${sIdx + 1} · ${sc.title}</span>
+          <span>📖 클릭해 가로모드 보기</span>
+        </figcaption>
+      `;
+      fig.querySelector('img').addEventListener('click', () => {
+        openSpreadAt(sIdx);
+      });
+      firstP.parentNode.insertBefore(fig, firstP);
+    });
+
+    // Illustrations Toggle
+    const illusToggle = document.getElementById('illusToggle');
+    illusToggle.addEventListener('click', () => {
+      const off = document.body.classList.toggle('illus-off');
+      illusToggle.classList.toggle('active', !off);
+    });
+
+    // Spread Mode State
+    let spreadIdx = 0;
+    const modeScrollBtn = document.getElementById('modeScrollBtn');
+    const modeSpreadBtn = document.getElementById('modeSpreadBtn');
+    const spreadImg = document.getElementById('spreadImg');
+    const spreadTitle = document.getElementById('spreadTitle');
+    const spreadCounter = document.getElementById('spreadCounter');
+    const spreadVerseWrap = document.getElementById('spreadVerseWrap');
+
+    // Zoom & Pan State
+    let zScale = 1, zTx = 0, zTy = 0;
+    const zoomLabel = document.getElementById('zoomLabel');
+    function applyZoom() {
+      spreadImg.style.transform = `translate(${zTx}px, ${zTy}px) scale(${zScale})`;
+      zoomLabel.textContent = Math.round(zScale * 100) + '%';
+    }
+    function resetZoom() { zScale = 1; zTx = 0; zTy = 0; applyZoom(); }
+
+    function renderSpreadScene(idx) {
+      if (!SCENES.length) return;
+      spreadIdx = Math.max(0, Math.min(SCENES.length - 1, idx));
+      const sc = SCENES[spreadIdx];
+      spreadTitle.textContent = sc.title;
+      spreadCounter.textContent = `${spreadIdx + 1} / ${SCENES.length}`;
+      spreadImg.src = MANIFEST[sc.id] ? `illustrations/${sc.id}.png` : '';
+      spreadImg.alt = sc.title;
+      resetZoom();
+
+      const htmlParts = [];
+      for (let pi = sc.startP; pi <= sc.endP; pi++) {
+        const p = storyParagraphs[pi];
+        if (p) htmlParts.push(`<p>${p.dataset.plainText}</p>`);
+      }
+      spreadVerseWrap.innerHTML = htmlParts.join('');
+      spreadVerseWrap.scrollTop = 0;
+    }
+
+    function setReadingMode(mode) {
+      const isSpread = mode === 'spread';
+      document.body.classList.toggle('mode-spread', isSpread);
+      modeScrollBtn.classList.toggle('active', !isSpread);
+      modeSpreadBtn.classList.toggle('active', isSpread);
+      if (isSpread) renderSpreadScene(spreadIdx);
+    }
+
+    function openSpreadAt(idx) {
+      spreadIdx = idx;
+      setReadingMode('spread');
+    }
+
+    modeScrollBtn.addEventListener('click', () => setReadingMode('scroll'));
+    modeSpreadBtn.addEventListener('click', () => setReadingMode('spread'));
+    document.getElementById('spreadPrevBtn').addEventListener('click', () => renderSpreadScene(spreadIdx - 1));
+    document.getElementById('spreadNextBtn').addEventListener('click', () => renderSpreadScene(spreadIdx + 1));
+
+    document.getElementById('spreadSpeakBtn').addEventListener('click', () => {
+      if (!('speechSynthesis' in window) || !SCENES[spreadIdx]) return;
+      const sc = SCENES[spreadIdx];
+      const text = [];
+      for (let pi = sc.startP; pi <= sc.endP; pi++) {
+        if (storyParagraphs[pi]) text.push(storyParagraphs[pi].dataset.plainText);
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.join(' '));
+      u.lang = 'en-US';
+      u.rate = parseFloat(speedSelect.value) || 0.9;
+      window.speechSynthesis.speak(u);
+    });
+
+    // Zoom Buttons, Wheel & Touch Pinch-Zoom
+    document.getElementById('zoomInBtn').addEventListener('click', () => { zScale = Math.min(4, zScale + 0.5); applyZoom(); });
+    document.getElementById('zoomOutBtn').addEventListener('click', () => { zScale = Math.max(1, zScale - 0.5); if (zScale === 1) { zTx = 0; zTy = 0; } applyZoom(); });
+    document.getElementById('zoomResetBtn').addEventListener('click', resetZoom);
+
+    const spreadLeft = document.getElementById('spreadLeft');
+    let isDragging = false, dragStartX = 0, dragStartY = 0, pinchDist0 = 0, pinchScale0 = 1;
+    spreadLeft.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.25 : -0.25;
+      zScale = Math.max(1, Math.min(4, zScale + delta));
+      if (zScale === 1) { zTx = 0; zTy = 0; }
+      applyZoom();
+    }, { passive: false });
+
+    spreadLeft.addEventListener('mousedown', (e) => {
+      if (zScale <= 1) return;
+      isDragging = true; dragStartX = e.clientX - zTx; dragStartY = e.clientY - zTy;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      zTx = e.clientX - dragStartX; zTy = e.clientY - dragStartY; applyZoom();
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    spreadLeft.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        pinchDist0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        pinchScale0 = zScale;
+      } else if (e.touches.length === 1 && zScale > 1) {
+        isDragging = true; dragStartX = e.touches[0].clientX - zTx; dragStartY = e.touches[0].clientY - zTy;
+      }
+    }, { passive: true });
+    spreadLeft.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchDist0 > 0) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        zScale = Math.max(1, Math.min(4, pinchScale0 * (d / pinchDist0)));
+        if (zScale === 1) { zTx = 0; zTy = 0; }
+        applyZoom();
+      } else if (e.touches.length === 1 && isDragging) {
+        zTx = e.touches[0].clientX - dragStartX; zTy = e.touches[0].clientY - dragStartY; applyZoom();
+      }
+    }, { passive: true });
+    spreadLeft.addEventListener('touchend', () => { isDragging = false; pinchDist0 = 0; });
+
+    // Keyboard navigation in Spread mode
+    document.addEventListener('keydown', (e) => {
+      if (!document.body.classList.contains('mode-spread')) return;
+      if (e.key === 'ArrowRight') renderSpreadScene(spreadIdx + 1);
+      if (e.key === 'ArrowLeft') renderSpreadScene(spreadIdx - 1);
+    });
+
+    // Fullscreen Toggle + Floating Menu
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const fsMenuBtn = document.getElementById('fsMenuBtn');
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+        document.body.classList.add('is-fullscreen');
+        document.body.classList.remove('menu-open');
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+        document.body.classList.remove('is-fullscreen', 'menu-open');
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const inFs = !!document.fullscreenElement;
+      document.body.classList.toggle('is-fullscreen', inFs);
+      if (!inFs) document.body.classList.remove('menu-open');
+    });
+    fsMenuBtn.addEventListener('click', () => {
+      document.body.classList.toggle('menu-open');
     });
   </script>
 </body>
