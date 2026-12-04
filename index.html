@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jason and the Golden Fleece — Interactive Reading Page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF7F0;
+      --surface: #FFFFFF;
+      --surface-alt: #F3EDE0;
+      --text: #22262E;
+      --text-muted: #5A6270;
+      --heading: #162B4D;
+      --accent: #B8860B;
+      --accent-soft: rgba(184, 134, 11, 0.14);
+      --accent-border: rgba(184, 134, 11, 0.35);
+      --navy: #1B365D;
+      --navy-soft: rgba(27, 54, 93, 0.08);
+      --border: #E5DEC9;
+      --shadow: 0 8px 30px rgba(22, 43, 77, 0.07);
+      --highlight-bg: #FFF3C4;
+      --vocab-underline: #C59B27;
+      --font-size: 19px;
+      --line-height: 1.85;
+    }
+
+    [data-theme="sepia"] {
+      --bg: #F4ECD8;
+      --surface: #FBF6E9;
+      --surface-alt: #EBE0C6;
+      --text: #3B2F23;
+      --text-muted: #6E5D4B;
+      --heading: #4A2E14;
+      --accent: #A67312;
+      --accent-soft: rgba(166, 115, 18, 0.15);
+      --accent-border: rgba(166, 115, 18, 0.4);
+      --navy: #5B3A1D;
+      --navy-soft: rgba(91, 58, 29, 0.08);
+      --border: #DDD0B4;
+      --shadow: 0 8px 30px rgba(74, 46, 20, 0.08);
+      --highlight-bg: #F8E3A3;
+      --vocab-underline: #A67312;
+    }
+
+    [data-theme="dark"] {
+      --bg: #121721;
+      --surface: #1A2230;
+      --surface-alt: #222C3E;
+      --text: #E5E9F0;
+      --text-muted: #9BA7B9;
+      --heading: #F3D17A;
+      --accent: #E5B84B;
+      --accent-soft: rgba(229, 184, 75, 0.16);
+      --accent-border: rgba(229, 184, 75, 0.38);
+      --navy: #8FB4E8;
+      --navy-soft: rgba(143, 180, 232, 0.12);
+      --border: #2C374B;
+      --shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+      --highlight-bg: rgba(229, 184, 75, 0.22);
+      --vocab-underline: #E5B84B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    /* Reading Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: transparent;
+      z-index: 1000;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--navy), var(--accent));
+      transition: width 0.1s linear;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--heading);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--navy-soft);
+    }
+
+    .btn.active {
+      background: var(--surface);
+      color: var(--heading);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      color: var(--heading);
+      border: 1px solid var(--accent-border);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent.playing {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    select.speed-select {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 6px;
+      cursor: pointer;
+      outline: none;
+    }
+    select.speed-select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-left: 8px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .toc-link {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 7px 10px;
+      border-radius: 8px;
+      line-height: 1.35;
+      transition: all 0.18s ease;
+      border-left: 3px solid transparent;
+    }
+
+    .toc-link:hover {
+      background: var(--surface-alt);
+      color: var(--heading);
+    }
+
+    .toc-link.active {
+      background: var(--accent-soft);
+      color: var(--heading);
+      font-weight: 700;
+      border-left-color: var(--accent);
+    }
+
+    .toc-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 8px;
+    }
+
+    /* Main Reading Card */
+    .reader-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Hero Header */
+    .hero {
+      padding: 48px 44px 36px;
+      text-align: center;
+      background: radial-gradient(circle at top center, var(--accent-soft), transparent 70%);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      color: var(--heading);
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-subtitle {
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .hero-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Story Content */
+    .story-body {
+      padding: 36px 48px 48px;
+    }
+
+    .chapter {
+      margin-bottom: 44px;
+      scroll-margin-top: 84px;
+    }
+
+    .chapter-heading {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.48rem;
+      color: var(--heading);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chapter-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .story-p {
+      font-family: 'Lora', Georgia, serif;
+      font-size: var(--font-size);
+      line-height: var(--line-height);
+      margin-bottom: 1.05em;
+      color: var(--text);
+      padding: 4px 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+      border-radius: 10px;
+      transition: background-color 0.2s ease;
+      position: relative;
+    }
+
+    .story-p:hover {
+      background-color: var(--navy-soft);
+    }
+
+    .story-p.reading-now {
+      background-color: var(--highlight-bg);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .story-p.dialogue {
+      padding-left: 18px;
+      border-left: 3px solid var(--accent-border);
+      margin-left: 0;
+    }
+
+    .story-p .para-speak {
+      opacity: 0;
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+
+    .story-p:hover .para-speak,
+    .story-p.reading-now .para-speak {
+      opacity: 1;
+    }
+
+    .story-p .para-speak:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Lesson Highlight Box */
+    .lesson-banner {
+      background: linear-gradient(135deg, var(--accent-soft), var(--navy-soft));
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      font-family: 'Lora', Georgia, serif;
+      font-size: calc(var(--font-size) * 1.05);
+      font-weight: 700;
+      color: var(--heading);
+      text-align: center;
+    }
+
+    /* Vocabulary Helper */
+    .vocab-word {
+      cursor: pointer;
+      border-bottom: 2px dotted var(--vocab-underline);
+      padding-bottom: 1px;
+      transition: background 0.15s ease;
+    }
+
+    body.vocab-off .vocab-word {
+      border-bottom: none;
+      cursor: inherit;
+    }
+
+    body:not(.vocab-off) .vocab-word:hover {
+      background: var(--accent-soft);
+      border-radius: 4px;
+    }
+
+    /* Vocab Popover */
+    .vocab-popover {
+      position: fixed;
+      z-index: 1200;
+      max-width: 300px;
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+      display: none;
+    }
+
+    .vocab-popover.open {
+      display: block;
+      animation: popIn 0.15s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .vocab-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .vocab-pop-word {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--heading);
+    }
+
+    .vocab-pop-ko {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .vocab-pop-en {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Interactive Sections: Let's Talk! */
+    .quiz-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .qa-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .qa-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      transition: border-color 0.2s ease;
+    }
+
+    .qa-card.answered {
+      border-color: var(--accent-border);
+    }
+
+    .qa-q {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--heading);
+      margin-bottom: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .qa-num {
+      display: inline-grid;
+      place-items: center;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .qa-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+      margin-bottom: 10px;
+      transition: border-color 0.18s ease;
+    }
+
+    .qa-input:focus {
+      border-color: var(--accent);
+    }
+
+    .qa-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .qa-hint {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .qa-hint.show {
+      display: block;
+    }
+
+    /* Think and Share */
+    .think-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+
+    .think-card h3 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.12rem;
+      color: var(--heading);
+      margin-bottom: 8px;
+    }
+
+    .think-prompt {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1rem;
+      color: var(--text);
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+
+    .think-textarea {
+      width: 100%;
+      min-height: 84px;
+      resize: vertical;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      line-height: 1.6;
+      outline: none;
+    }
+
+    .think-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .remember-box {
+      margin-top: 24px;
+      padding: 20px 24px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--navy-soft));
+      border: 1px solid var(--accent-border);
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.06rem;
+      color: var(--heading);
+      line-height: 1.65;
+      text-align: center;
+    }
+
+    /* Story Note Footer */
+    .story-note {
+      margin-top: 38px;
+      padding-top: 24px;
+      border-top: 1px dashed var(--border);
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .story-note em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Mobile TOC Drawer Button */
+    .mobile-toc-btn {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 18px 14px 64px;
+      }
+
+      .sidebar {
+        display: none;
+        position: fixed;
+        top: 64px;
+        left: 14px;
+        right: 14px;
+        z-index: 950;
+        max-height: 70vh;
+      }
+
+      .sidebar.open {
+        display: block;
+      }
+
+      .mobile-toc-btn {
+        display: inline-flex;
+      }
+
+      .hero {
+        padding: 34px 22px 28px;
+      }
+
+      .story-body {
+        padding: 24px 22px 36px;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .progress-track, .para-speak, .qa-actions, .vocab-popover {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      .reader-card {
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Top Controls -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">🐑</span>
+        <span>Jason &amp; the Golden Fleece</span>
+      </a>
+
+      <div class="controls">
+        <a class="btn btn-accent" href="characters.html" style="text-decoration:none;" title="캐릭터 일관성 시트 보기">🎭 캐릭터 시트</a>
+        <button class="btn mobile-toc-btn" id="mobileTocBtn" type="button" title="Chapters">☰ Chapters</button>
+
+        <!-- Read Aloud -->
+        <div class="ctrl-group">
+          <button class="btn btn-accent" id="readAllBtn" type="button" title="Listen to the story">🔊 Read Aloud</button>
+          <select class="speed-select" id="speedSelect" title="Reading speed" aria-label="Reading speed">
+            <option value="0.75">0.75x</option>
+            <option value="0.9" selected>0.9x</option>
+            <option value="1.0">1.0x</option>
+            <option value="1.15">1.15x</option>
+          </select>
+        </div>
+
+        <!-- Vocab Helper -->
+        <div class="ctrl-group">
+          <button class="btn active" id="vocabToggle" type="button" title="Toggle vocabulary hints">📖 Vocab ON</button>
+        </div>
+
+        <!-- Font Size -->
+        <div class="ctrl-group">
+          <button class="btn" id="fontDec" type="button" title="Smaller text">A-</button>
+          <button class="btn" id="fontInc" type="button" title="Larger text">A+</button>
+        </div>
+
+        <!-- Theme -->
+        <div class="ctrl-group" role="group" aria-label="Color theme">
+          <button class="btn active" data-theme-btn="light" type="button" title="Light theme">☀️</button>
+          <button class="btn" data-theme-btn="sepia" type="button" title="Sepia paper theme">📜</button>
+          <button class="btn" data-theme-btn="dark" type="button" title="Dark theme">🌙</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="top">
+    <!-- Sidebar Table of Contents -->
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-title">Chapters</div>
+      <ul class="toc-list" id="tocList">
+        <li><a class="toc-link active" href="#sec-intro">1. A Brave Boy</a></li>
+        <li><a class="toc-link" href="#sec-origin">2. Where Did the Golden Fleece Come From?</a></li>
+        <li><a class="toc-link" href="#sec-argo">3. The Argo and Its Brave Crew</a></li>
+        <li><a class="toc-link" href="#sec-danger">4. A Trip Full of Danger</a></li>
+        <li><a class="toc-link" href="#sec-jobs">5. The King's Three Hard Jobs</a></li>
+        <li><a class="toc-link" href="#sec-medea">6. Medea's Help</a></li>
+        <li><a class="toc-link" href="#sec-fleece">7. The Golden Fleece</a></li>
+        <li><a class="toc-link" href="#sec-trick">8. A Trick for King Pelias</a></li>
+        <li><a class="toc-link" href="#sec-promise">9. A Broken Promise</a></li>
+        <li><a class="toc-link" href="#sec-lesson">10. The Lesson</a></li>
+        <li class="toc-divider"></li>
+        <li><a class="toc-link" href="#sec-talk">💬 Let's Talk! (14)</a></li>
+        <li><a class="toc-link" href="#sec-think">✨ Think and Share! (5)</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Story Container -->
+    <main class="reader-card">
+      <div class="hero">
+        <div class="hero-badge">Greek Myth Reader</div>
+        <h1>Jason and the Golden Fleece</h1>
+        <p class="hero-subtitle">A Brave Boy, a Magic Girl, and a Great Adventure</p>
+        <div class="hero-meta">
+          <span>⏱️ ~7 min read</span>
+          <span>🎧 Click any paragraph's 🔊 to listen</span>
+          <span>📖 Click dotted words for meanings</span>
+        </div>
+      </div>
+
+      <article class="story-body" id="storyBody">
+        <!-- Section 1: Intro -->
+        <section class="chapter" id="sec-intro">
+          <p class="story-p">Long ago, in a land called Greece, there lived a boy named Jason. His father, Aeson, was the king of a place called Iolcus. But Jason's uncle, Pelias, wanted to be king. He took the crown and sent Jason away while he was still a baby.</p>
+          <p class="story-p">Jason's mother wanted to keep him safe. She sent him to live with a wise teacher named Chiron. Chiron was half man and half horse. He knew many things and taught young heroes.</p>
+          <p class="story-p">Jason learned how to run, ride, and use his mind. He also learned to be kind and help others.</p>
+          <p class="story-p dialogue">"Being a hero is not just about being strong," Chiron told him. "You must also have a good heart."</p>
+          <p class="story-p">Jason listened and learned.</p>
+          <p class="story-p">Many years passed. Jason grew into a brave young man. One day, he said goodbye to Chiron and went back home. He wanted to see his family and get his father's crown back.</p>
+          <p class="story-p">On the way, Jason came to a fast river. An old woman stood by the water. She wanted to cross, but the river was deep and hard to pass.</p>
+          <p class="story-p dialogue">"Can I help you?" Jason asked.</p>
+          <p class="story-p">He carried her on his back and walked through the water. The river was hard to cross, and Jason lost one of his shoes. But he did not stop helping the old woman.</p>
+          <p class="story-p">Jason did not know that she was the goddess Hera in a different form. Hera was happy because Jason had been kind to her.</p>
+          <p class="story-p">At last, Jason came to the king's home. He had only one shoe on his feet.</p>
+          <p class="story-p">His uncle Pelias looked at him with fear. He had heard a warning: a man with one shoe would bring trouble to him.</p>
+          <p class="story-p dialogue">"Who are you?" asked Pelias.</p>
+          <p class="story-p dialogue">"I am Jason. I have come to get my father's crown," Jason said.</p>
+          <p class="story-p">Pelias did not want to give up his crown. So he made a plan.</p>
+          <p class="story-p dialogue">"Bring me the Golden Fleece," he said. "Then you can have the crown."</p>
+          <p class="story-p">Jason knew the trip would be hard. The Golden Fleece was far away in a land called Colchis. But he was ready to try.</p>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="chapter" id="sec-origin">
+          <h2 class="chapter-heading"><span class="chapter-num">Part 2</span> Where Did the Golden Fleece Come From?</h2>
+          <p class="story-p">Long ago, there was a magic ram with golden wool. It saved a boy named Phrixus and his sister, Helle. The ram flew high in the sky with the two children on its back.</p>
+          <p class="story-p">But Helle fell into the sea. Phrixus kept going until he reached Colchis. There, King Aeetes welcomed him.</p>
+          <p class="story-p">Phrixus gave the king the ram's golden fleece. The king hung it on a tree in a special place. A huge dragon watched over it day and night.</p>
+          <p class="story-p">No one could take it. That was the Golden Fleece Jason had to find!</p>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="chapter" id="sec-argo">
+          <h2 class="chapter-heading"><span class="chapter-num">Part 3</span> The Argo and Its Brave Crew</h2>
+          <p class="story-p">First, Jason needed a ship and a team. He found a strong ship called the Argo. The goddess Athena helped make the ship, and a piece of magic wood was placed in it.</p>
+          <p class="story-p">Then Jason asked brave men to join him. They came from many parts of Greece. They were called the Argonauts because they sailed on the Argo.</p>
+          <p class="story-p">Some men were strong. Some were fast. Some were very smart. One man, named Orpheus, could play beautiful music. Another hero, Heracles, was very strong.</p>
+          <p class="story-p">Jason was happy to have such a great team.</p>
+          <p class="story-p dialogue">"Thank you for coming with me," he said. "We will help each other and stay together!"</p>
+          <p class="story-p">The men got on the Argo. They waved goodbye to their homes and sailed across the blue sea.</p>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="chapter" id="sec-danger">
+          <h2 class="chapter-heading"><span class="chapter-num">Part 4</span> A Trip Full of Danger</h2>
+          <p class="story-p">Their trip was full of surprises.</p>
+          <p class="story-p">One day, they came to a place where a blind man named Phineus lived. He was hungry, but he could not enjoy his food. Every time he tried to eat, strange flying creatures came down. They were called Harpies. They took his food away!</p>
+          <p class="story-p dialogue">"Please help me!" Phineus cried.</p>
+          <p class="story-p">Two brave brothers with wings chased the Harpies away. Phineus was very happy.</p>
+          <p class="story-p dialogue">"Thank you! I will help you, too," he said.</p>
+          <p class="story-p">He told Jason about two huge rocks ahead. The rocks moved and crashed together. They were called the Clashing Rocks.</p>
+          <p class="story-p dialogue">"How can we get past them?" one man asked.</p>
+          <p class="story-p">Jason watched and waited. He sent a bird through the rocks first. The bird flew out safely!</p>
+          <p class="story-p dialogue">"Now it is our turn!" Jason said.</p>
+          <p class="story-p">The men rowed as fast as they could. The rocks came close, but the Argo passed through. The men cheered. They were one step closer to the Golden Fleece!</p>
+          <p class="story-p">At last, the Argo reached Colchis. Jason was glad to see land again.</p>
+        </section>
+
+        <!-- Section 5 -->
+        <section class="chapter" id="sec-jobs">
+          <h2 class="chapter-heading"><span class="chapter-num">Part 5</span> The King's Three Hard Jobs</h2>
+          <p class="story-p">Jason went to see King Aeetes. He asked the king for the Golden Fleece.</p>
+          <p class="story-p">But the king did not want to give it away.</p>
+          <p class="story-p dialogue">"You must do three hard jobs first," said the king. "If you can do them, you may take the Golden Fleece."</p>
+          <p class="story-p">Jason felt worried, but he did not give up.</p>
+          <p class="story-p">The first job was to make two big bulls pull a plow. These were not normal bulls. They had hard metal feet, and fire came from their mouths!</p>
+          <p class="story-p">The second job was to plant dragon teeth in the ground.</p>
+          <p class="story-p">The third job was to fight the strong men who would grow from those teeth.</p>
+          <p class="story-p">Jason did not know how he could do all of this.</p>
+        </section>
+
+        <!-- Section 6 -->
+        <section class="chapter" id="sec-medea">
+          <h2 class="chapter-heading"><span class="chapter-num">Part 6</span> Medea's Help</h2>
+          <p class="story-p">Then he met a girl named Medea. She was the king's daughter. She knew a lot about magic.</p>
+          <p class="story-p">Medea saw that Jason was brave. She fell in love with him and wanted to help him.</p>
+          <p class="story-p dialogue">"I can help you," she said. "But you must trust me."</p>
+          <p class="story-p">She gave Jason a magic cream.</p>
+          <p class="story-p dialogue">"Put this on your body," she said. "It will keep you safe from fire and harm."</p>
+          <p class="story-p">Jason thanked her. He knew he could not do the jobs without her help.</p>
+          <p class="story-p">The next day, Jason went to the field.</p>
+          <p class="story-p">The two big bulls ran toward him. Fire came from their mouths! But Jason was safe because of the magic cream. He held the bulls and made them pull the plow.</p>
+          <p class="story-p">The king watched in surprise. Jason had finished the first job!</p>
+          <p class="story-p">Next, Jason planted the dragon teeth in the ground. Soon, strong men came up from the earth. They had sharp swords and wanted to fight Jason.</p>
+          <p class="story-p">Jason did not run away. He thought of a clever plan.</p>
+          <p class="story-p">He picked up a big rock and threw it between the men. They did not know who had thrown it. They thought one of the others had done it. Soon, they began to fight each other.</p>
+          <p class="story-p">Jason stayed safe and finished the second and third jobs.</p>
+          <p class="story-p">The king was angry. Jason had done everything he asked!</p>
+        </section>
+
+        <!-- Section 7 -->
+        <section class="chapter" id="sec-fleece">
+          <h2 class="chapter-heading"><span class="chapter-num">Part 7</span> The Golden Fleece</h2>
+          <p class="story-p">But the Golden Fleece was still not safe to take. A huge dragon watched over it day and night. It had sharp teeth and big eyes. It never went to sleep.</p>
+          <p class="story-p">Jason looked at the dragon and felt afraid.</p>
+          <p class="story-p dialogue">"How can I get the Golden Fleece?" he asked.</p>
+          <p class="story-p">Medea came to help once more.</p>
+          <p class="story-p dialogue">"Do not worry," she said. "I know what to do."</p>
+          <p class="story-p">She used her magic to make the dragon fall asleep. Jason walked slowly toward the tree. There it was! The Golden Fleece shone like the sun.</p>
+          <p class="story-p">He reached up and took it.</p>
+          <p class="story-p dialogue">"I have it!" Jason cried.</p>
+          <p class="story-p">He was so happy. He had finished the great task!</p>
+          <p class="story-p">Jason, Medea, and the Argonauts ran back to the Argo. They got on the ship and sailed away before the king could stop them.</p>
+        </section>
+
+        <!-- Section 8 -->
+        <section class="chapter" id="sec-trick">
+          <h2 class="chapter-heading"><span class="chapter-num">Part 8</span> A Trick for King Pelias</h2>
+          <p class="story-p">The trip home was long, but the team stayed together. At last, Jason and Medea came back to Iolcus with the Golden Fleece.</p>
+          <p class="story-p">Jason showed it to King Pelias. But Pelias still did not give Jason the crown.</p>
+          <p class="story-p">Medea was angry. She wanted to help Jason get his family's crown back.</p>
+          <p class="story-p">She made a clever but tricky plan. She showed Pelias's daughters how she could make an old ram look young again with her magic. The girls were amazed!</p>
+          <p class="story-p">Medea told them that she could do the same thing for their father. The girls believed her. But Medea's trick did not work. Pelias died.</p>
+          <p class="story-p">Jason and Medea could no longer stay in Iolcus. They left and went to live in Corinth.</p>
+        </section>
+
+        <!-- Section 9 -->
+        <section class="chapter" id="sec-promise">
+          <h2 class="chapter-heading"><span class="chapter-num">Part 9</span> A Broken Promise</h2>
+          <p class="story-p">Jason and Medea made a new home in Corinth. They had two sons and lived as a family for many years.</p>
+          <p class="story-p">But one day, Jason wanted to marry the king's daughter. He thought this would give him a better life.</p>
+          <p class="story-p">He forgot about Medea and all the help she had given him. He broke his promise to her.</p>
+          <p class="story-p">Medea felt hurt and angry. She could not believe that Jason had left her.</p>
+          <p class="story-p">In a famous play by a writer named Euripides, Medea took a terrible revenge. She killed the king's daughter and her own two sons.</p>
+          <p class="story-p">Jason was very sad. He had lost his family and the woman who had once helped him.</p>
+          <p class="story-p">Years later, Jason went back to see the Argo. The ship was old and broken. As he sat near it, a piece of wood fell and hit him.</p>
+          <p class="story-p">That was the end of Jason's life in one famous story.</p>
+          <p class="story-p">His great adventure was over, but his story left an important lesson.</p>
+        </section>
+
+        <!-- Section 10: The Lesson -->
+        <section class="chapter" id="sec-lesson">
+          <h2 class="chapter-heading"><span class="chapter-num">Part 10</span> The Lesson</h2>
+          <div class="lesson-banner">A true hero is brave, kind, and honest.</div>
+          <p class="story-p">Jason was brave. He faced big bulls, strong men, and a scary dragon. He was also smart enough to find a way to win.</p>
+          <p class="story-p">But his story teaches us that winning is not everything.</p>
+          <p class="story-p">We cannot do everything alone. Friends can help us when things are hard. We should say thank you and help them, too.</p>
+          <p class="story-p">We must also keep our promises. Words are important because they help people trust each other.</p>
+          <p class="story-p">Jason won the Golden Fleece, but he lost the trust of someone who had helped him.</p>
+          <div class="lesson-banner">A strong body can make you a hero, but a kind heart makes you a better one.</div>
+        </section>
+
+        <!-- Section 11: Let's Talk! -->
+        <section class="chapter" id="sec-talk">
+          <h2 class="chapter-heading"><span class="chapter-num">Activity 1</span> Let's Talk!</h2>
+          <div class="quiz-progress">
+            <span id="qaCountText">Answered: 0 / 14</span>
+            <button class="btn" id="resetQaBtn" type="button">↺ Reset Answers</button>
+          </div>
+          <div class="qa-list" id="qaList"></div>
+        </section>
+
+        <!-- Section 12: Think and Share! -->
+        <section class="chapter" id="sec-think">
+          <h2 class="chapter-heading"><span class="chapter-num">Activity 2</span> Think and Share!</h2>
+
+          <div class="think-card">
+            <h3>1. Be Brave!</h3>
+            <p class="think-prompt">Have you ever felt scared but tried something new? What happened?</p>
+            <textarea class="think-textarea" data-think-id="think-1" placeholder="Write your thoughts here..."></textarea>
+          </div>
+
+          <div class="think-card">
+            <h3>2. Work as a Team!</h3>
+            <p class="think-prompt">Imagine you are on the Argo. What job would you like to do? Would you row the boat, play music, or help Jason make a plan?</p>
+            <textarea class="think-textarea" data-think-id="think-2" placeholder="Write your thoughts here..."></textarea>
+          </div>
+
+          <div class="think-card">
+            <h3>3. Be Kind!</h3>
+            <p class="think-prompt">Have you ever helped a friend? How did your friend feel?</p>
+            <textarea class="think-textarea" data-think-id="think-3" placeholder="Write your thoughts here..."></textarea>
+          </div>
+
+          <div class="think-card">
+            <h3>4. Keep Your Promise!</h3>
+            <p class="think-prompt">Why should we keep our promises? How do you feel when someone keeps a promise to you?</p>
+            <textarea class="think-textarea" data-think-id="think-4" placeholder="Write your thoughts here..."></textarea>
+          </div>
+
+          <div class="think-card">
+            <h3>5. Make Your Own Hero!</h3>
+            <p class="think-prompt">If you could be a hero, what would you do? Would you save a friend, help a town, or find a lost treasure?</p>
+            <textarea class="think-textarea" data-think-id="think-5" placeholder="Write your thoughts here..."></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; margin-top: 8px;">
+            <button class="btn btn-accent" type="button" onclick="window.print()">🖨️ Print / Save My Notes</button>
+          </div>
+
+          <div class="remember-box">
+            Remember: You do not need magic or a big sword to be a hero. A kind heart and a helping hand can make you a hero every day!
+          </div>
+
+          <footer class="story-note">
+            Story note: Greek myths have different versions. This story uses well-known parts of Jason's adventure. The ending about Medea and the children comes from the famous play <em>Medea</em> by Euripides. Jason's death is also told in more than one way; the falling piece of the Argo is one well-known version.
+          </footer>
+        </section>
+      </article>
+    </main>
+  </div>
+
+  <!-- Vocabulary Popover -->
+  <div class="vocab-popover" id="vocabPopover" role="dialog" aria-live="polite">
+    <div class="vocab-pop-head">
+      <span class="vocab-pop-word" id="vocabWordTitle"></span>
+      <button class="btn" id="vocabSpeakBtn" type="button" title="Pronounce">🔊</button>
+    </div>
+    <div class="vocab-pop-ko" id="vocabWordKo"></div>
+    <div class="vocab-pop-en" id="vocabWordEn"></div>
+  </div>
+
+  <script>
+    // --- Vocabulary Dictionary ---
+    const VOCAB = {
+      "crown": { ko: "왕관", en: "A golden hat worn by a king or queen." },
+      "wise": { ko: "현명한, 지혜로운", en: "Having good judgment and deep knowledge." },
+      "goddess": { ko: "여신", en: "A female god in myths." },
+      "warning": { ko: "경고", en: "A message that tells someone about possible danger." },
+      "Golden Fleece": { ko: "황금 양털", en: "The shining golden wool of a magic flying ram." },
+      "ram": { ko: "숫양", en: "A male sheep with curved horns." },
+      "wool": { ko: "양털", en: "The soft, thick hair of a sheep." },
+      "dragon": { ko: "용, 드래곤", en: "A giant, fierce creature from myths." },
+      "Argonauts": { ko: "아르고나우타이 (아르고호의 영웅들)", en: "The brave heroes who sailed on the ship Argo." },
+      "creatures": { ko: "생물, 괴물", en: "Living beings, often strange or magical in stories." },
+      "Harpies": { ko: "하피 (날개 달린 괴물)", en: "Flying creatures from Greek myths that stole food." },
+      "Clashing Rocks": { ko: "부딪치는 바위 (심플레가데스)", en: "Two giant sea rocks that crashed together." },
+      "rowed": { ko: "노를 저었다", en: "Moved a boat through water using oars." },
+      "plow": { ko: "쟁기", en: "A farming tool pulled across soil to prepare it for planting." },
+      "bulls": { ko: "황소들", en: "Large, strong male cattle." },
+      "clever": { ko: "영리한, 재치 있는", en: "Quick to think of a smart idea or solution." },
+      "swords": { ko: "검, 칼", en: "Long metal weapons with sharp blades." },
+      "amazed": { ko: "매우 놀란", en: "Filled with great wonder or surprise." },
+      "revenge": { ko: "복수", en: "Hurting someone back because they hurt you." },
+      "promise": { ko: "약속", en: "Saying that you will definitely do or keep something." },
+      "honest": { ko: "정직한", en: "Telling the truth and keeping your word." },
+      "trust": { ko: "신뢰, 믿음", en: "Believing that someone is good, honest, and reliable." }
+    };
+
+    // --- Let's Talk! Questions & Sample Answers ---
+    const QUESTIONS = [
+      { q: "Who was Jason's father?", a: "Jason's father was Aeson, the king of Iolcus." },
+      { q: "Who taught Jason when he was young?", a: "Chiron, a wise teacher who was half man and half horse, taught Jason." },
+      { q: "Why did Jason lose one shoe?", a: "He lost one shoe while carrying an old woman (the goddess Hera) across a fast, deep river." },
+      { q: "What was the name of Jason's ship?", a: "His ship was called the Argo." },
+      { q: "What was the name of his team?", a: "His team was called the Argonauts." },
+      { q: "Who were the Harpies?", a: "The Harpies were strange flying creatures that stole food from the blind man Phineus." },
+      { q: "What were the Clashing Rocks?", a: "They were two huge rocks in the sea that moved and crashed together." },
+      { q: "Who was Medea?", a: "Medea was King Aeetes's daughter, and she knew a lot about magic." },
+      { q: "How did Medea help Jason?", a: "She gave him a magic cream to protect him from fire and harm, and later used magic to put the dragon to sleep." },
+      { q: "How did Jason get past the dragon?", a: "Medea used her magic to make the dragon fall asleep, so Jason could take the Golden Fleece." },
+      { q: "What did Jason bring back to Iolcus?", a: "He brought back the Golden Fleece." },
+      { q: "What happened to King Pelias?", a: "Medea tricked Pelias's daughters into believing she could make him young again, and Pelias died." },
+      { q: "Why was Medea sad and angry?", a: "Because Jason broke his promise to her and wanted to marry the king's daughter in Corinth." },
+      { q: "What can we learn from Jason's story?", a: "A true hero is brave, kind, and honest. Winning is not everything—we should thank our friends and keep our promises." }
+    ];
+
+    // --- 1. Highlight Vocabulary Words & Add Paragraph Speak Buttons ---
+    const storyParagraphs = Array.from(document.querySelectorAll('.story-p'));
+    const vocabKeys = Object.keys(VOCAB).sort((a, b) => b.length - a.length);
+    const vocabRegex = new RegExp(`\\b(${vocabKeys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
+
+    storyParagraphs.forEach((p, idx) => {
+      const rawText = p.textContent;
+      p.dataset.plainText = rawText;
+      p.dataset.paraIndex = idx;
+
+      const highlighted = rawText.replace(vocabRegex, (match) => {
+        return `<span class="vocab-word" data-vocab="${match}">${match}</span>`;
+      });
+
+      p.innerHTML = highlighted + `<button class="para-speak" type="button" title="Read this paragraph" aria-label="Read this paragraph">🔊</button>`;
+    });
+
+    // --- 2. Render Let's Talk! Q&A Cards ---
+    const qaListEl = document.getElementById('qaList');
+    const qaCountText = document.getElementById('qaCountText');
+    const savedQa = JSON.parse(localStorage.getItem('jason_qa_answers') || '{}');
+
+    function updateQaCount() {
+      const answered = Object.values(savedQa).filter(v => v && v.trim().length > 0).length;
+      qaCountText.textContent = `Answered: ${answered} / ${QUESTIONS.length}`;
+    }
+
+    QUESTIONS.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'qa-card' + (savedQa[idx] ? ' answered' : '');
+      card.innerHTML = `
+        <div class="qa-q"><span class="qa-num">${idx + 1}</span><span>${item.q}</span></div>
+        <input class="qa-input" type="text" placeholder="Type your answer..." value="${(savedQa[idx] || '').replace(/"/g, '&quot;')}" data-qa-idx="${idx}" />
+        <div class="qa-actions">
+          <button class="btn" type="button" data-toggle-hint="${idx}">💡 Show Sample Answer</button>
+        </div>
+        <div class="qa-hint" id="qa-hint-${idx}"><strong>Sample Answer:</strong> ${item.a}</div>
+      `;
+      qaListEl.appendChild(card);
+    });
+    updateQaCount();
+
+    qaListEl.addEventListener('input', (e) => {
+      if (e.target.matches('.qa-input')) {
+        const idx = e.target.dataset.qaIdx;
+        savedQa[idx] = e.target.value;
+        localStorage.setItem('jason_qa_answers', JSON.stringify(savedQa));
+        e.target.closest('.qa-card').classList.toggle('answered', e.target.value.trim().length > 0);
+        updateQaCount();
+      }
+    });
+
+    qaListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-toggle-hint]');
+      if (!btn) return;
+      const idx = btn.dataset.toggleHint;
+      const hint = document.getElementById(`qa-hint-${idx}`);
+      const isOpen = hint.classList.toggle('show');
+      btn.textContent = isOpen ? '🙈 Hide Sample Answer' : '💡 Show Sample Answer';
+    });
+
+    document.getElementById('resetQaBtn').addEventListener('click', () => {
+      if (!confirm('Clear all your answers in "Let\'s Talk!"?')) return;
+      Object.keys(savedQa).forEach(k => delete savedQa[k]);
+      localStorage.removeItem('jason_qa_answers');
+      document.querySelectorAll('.qa-input').forEach(inp => {
+        inp.value = '';
+        inp.closest('.qa-card').classList.remove('answered');
+      });
+      updateQaCount();
+    });
+
+    // --- 3. Save/Load Think and Share Notes ---
+    document.querySelectorAll('.think-textarea').forEach(ta => {
+      const key = 'jason_' + ta.dataset.thinkId;
+      ta.value = localStorage.getItem(key) || '';
+      ta.addEventListener('input', () => {
+        localStorage.setItem(key, ta.value);
+      });
+    });
+
+    // --- 4. Vocab Popover ---
+    const popover = document.getElementById('vocabPopover');
+    const popTitle = document.getElementById('vocabWordTitle');
+    const popKo = document.getElementById('vocabWordKo');
+    const popEn = document.getElementById('vocabWordEn');
+    const popSpeakBtn = document.getElementById('vocabSpeakBtn');
+    let activeVocabWord = '';
+
+    document.addEventListener('click', (e) => {
+      const vw = e.target.closest('.vocab-word');
+      if (vw && !document.body.classList.contains('vocab-off')) {
+        e.stopPropagation();
+        const word = vw.dataset.vocab;
+        const entry = VOCAB[word];
+        if (!entry) return;
+
+        activeVocabWord = word;
+        popTitle.textContent = word;
+        popKo.textContent = entry.ko;
+        popEn.textContent = entry.en;
+
+        const rect = vw.getBoundingClientRect();
+        popover.classList.add('open');
+
+        const popRect = popover.getBoundingClientRect();
+        let left = rect.left + rect.width / 2 - popRect.width / 2;
+        left = Math.max(12, Math.min(left, window.innerWidth - popRect.width - 12));
+        let top = rect.bottom + 8;
+        if (top + popRect.height > window.innerHeight - 12) {
+          top = rect.top - popRect.height - 8;
+        }
+        popover.style.left = left + 'px';
+        popover.style.top = top + 'px';
+        return;
+      }
+
+      if (!e.target.closest('#vocabPopover')) {
+        popover.classList.remove('open');
+      }
+    });
+
+    popSpeakBtn.addEventListener('click', () => {
+      if (!activeVocabWord || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(activeVocabWord);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    });
+
+    // Toggle Vocab Helper
+    const vocabToggle = document.getElementById('vocabToggle');
+    vocabToggle.addEventListener('click', () => {
+      const isOff = document.body.classList.toggle('vocab-off');
+      vocabToggle.classList.toggle('active', !isOff);
+      vocabToggle.textContent = isOff ? '📖 Vocab OFF' : '📖 Vocab ON';
+      if (isOff) popover.classList.remove('open');
+    });
+
+    // --- 5. Text-to-Speech (Read Aloud) ---
+    const readAllBtn = document.getElementById('readAllBtn');
+    const speedSelect = document.getElementById('speedSelect');
+    let isReadingAll = false;
+    let currentParaIdx = -1;
+
+    function clearReadingHighlight() {
+      storyParagraphs.forEach(p => p.classList.remove('reading-now'));
+    }
+
+    function stopReading() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      isReadingAll = false;
+      currentParaIdx = -1;
+      clearReadingHighlight();
+      readAllBtn.classList.remove('playing');
+      readAllBtn.textContent = '🔊 Read Aloud';
+    }
+
+    function speakParagraph(index, continueAfter) {
+      if (!('speechSynthesis' in window)) {
+        alert('Sorry, your browser does not support Read Aloud.');
+        return;
+      }
+      if (index < 0 || index >= storyParagraphs.length) {
+        stopReading();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      clearReadingHighlight();
+
+      const p = storyParagraphs[index];
+      p.classList.add('reading-now');
+      p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      currentParaIdx = index;
+
+      const utterance = new SpeechSynthesisUtterance(p.dataset.plainText);
+      utterance.lang = 'en-US';
+      utterance.rate = parseFloat(speedSelect.value) || 0.9;
+
+      utterance.onend = () => {
+        if (continueAfter && isReadingAll) {
+          speakParagraph(index + 1, true);
+        } else {
+          clearReadingHighlight();
+        }
+      };
+
+      utterance.onerror = () => {
+        if (!isReadingAll) clearReadingHighlight();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    readAllBtn.addEventListener('click', () => {
+      if (isReadingAll) {
+        stopReading();
+      } else {
+        isReadingAll = true;
+        readAllBtn.classList.add('playing');
+        readAllBtn.textContent = '⏹ Stop';
+        speakParagraph(currentParaIdx >= 0 ? currentParaIdx : 0, true);
+      }
+    });
+
+    document.getElementById('storyBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('.para-speak');
+      if (!btn) return;
+      const p = btn.closest('.story-p');
+      const idx = parseInt(p.dataset.paraIndex, 10);
+      isReadingAll = false;
+      readAllBtn.classList.remove('playing');
+      readAllBtn.textContent = '🔊 Read Aloud';
+      speakParagraph(idx, false);
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    // --- 6. Font Size & Theme Controls ---
+    let fontSize = parseInt(localStorage.getItem('jason_font_size') || '19', 10);
+    function applyFontSize() {
+      document.documentElement.style.setProperty('--font-size', fontSize + 'px');
+      localStorage.setItem('jason_font_size', fontSize);
+    }
+    applyFontSize();
+
+    document.getElementById('fontInc').addEventListener('click', () => {
+      if (fontSize < 26) { fontSize += 1; applyFontSize(); }
+    });
+    document.getElementById('fontDec').addEventListener('click', () => {
+      if (fontSize > 15) { fontSize -= 1; applyFontSize(); }
+    });
+
+    const themeBtns = document.querySelectorAll('[data-theme-btn]');
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('jason_theme', theme);
+      themeBtns.forEach(b => b.classList.toggle('active', b.dataset.themeBtn === theme));
+    }
+    setTheme(localStorage.getItem('jason_theme') || 'light');
+
+    themeBtns.forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.themeBtn));
+    });
+
+    // --- 7. Scroll Progress & Active TOC ---
+    const progressFill = document.getElementById('progressFill');
+    const sections = Array.from(document.querySelectorAll('.chapter'));
+    const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+
+    function onScroll() {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      progressFill.style.width = pct + '%';
+
+      let currentId = sections[0]?.id;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= 130) {
+          currentId = sec.id;
+        }
+      }
+      tocLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + currentId);
+      });
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // --- 8. Mobile TOC Toggle ---
+    const sidebar = document.getElementById('sidebar');
+    const mobileTocBtn = document.getElementById('mobileTocBtn');
+    mobileTocBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+    tocLinks.forEach(link => {
+      link.addEventListener('click', () => sidebar.classList.remove('open'));
+    });
+  </script>
+</body>
+</html>

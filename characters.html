@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>캐릭터 일관성 시트 — Jason and the Golden Fleece</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF7F0;
+      --surface: #FFFFFF;
+      --surface-alt: #F3EDE0;
+      --text: #22262E;
+      --text-muted: #5A6270;
+      --heading: #162B4D;
+      --accent: #B8860B;
+      --accent-leaf: #3F6339;
+      --accent-soft: rgba(184, 134, 11, 0.14);
+      --accent-border: rgba(184, 134, 11, 0.35);
+      --navy: #1B365D;
+      --navy-soft: rgba(27, 54, 93, 0.08);
+      --border: #E5DEC9;
+      --shadow: 0 8px 30px rgba(22, 43, 77, 0.07);
+    }
+
+    [data-theme="sepia"] {
+      --bg: #F4ECD8;
+      --surface: #FBF6E9;
+      --surface-alt: #EBE0C6;
+      --text: #3B2F23;
+      --text-muted: #6E5D4B;
+      --heading: #4A2E14;
+      --accent: #A67312;
+      --accent-leaf: #4B6A3A;
+      --accent-soft: rgba(166, 115, 18, 0.15);
+      --accent-border: rgba(166, 115, 18, 0.4);
+      --navy: #5B3A1D;
+      --navy-soft: rgba(91, 58, 29, 0.08);
+      --border: #DDD0B4;
+      --shadow: 0 8px 30px rgba(74, 46, 20, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #121721;
+      --surface: #1A2230;
+      --surface-alt: #222C3E;
+      --text: #E5E9F0;
+      --text-muted: #9BA7B9;
+      --heading: #F3D17A;
+      --accent: #E5B84B;
+      --accent-leaf: #82AC79;
+      --accent-soft: rgba(229, 184, 75, 0.16);
+      --accent-border: rgba(229, 184, 75, 0.38);
+      --navy: #8FB4E8;
+      --navy-soft: rgba(143, 180, 232, 0.12);
+      --border: #2C374B;
+      --shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--heading);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+
+    .brand-tag {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .btn:hover { background: var(--navy-soft); }
+
+    .btn.active {
+      background: var(--surface);
+      color: var(--heading);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--heading);
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Main */
+    .char-page-main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    .char-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 28px 34px;
+      margin-bottom: 22px;
+      background-image: radial-gradient(circle at top right, var(--accent-soft), transparent 60%);
+    }
+
+    .char-hero-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .char-hero h1 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.55rem, 3vw, 2.1rem);
+      color: var(--heading);
+      margin-bottom: 8px;
+    }
+
+    .char-hero p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 780px;
+      line-height: 1.65;
+    }
+
+    /* Filter Pills */
+    .char-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      background: var(--surface-alt);
+      color: var(--heading);
+    }
+
+    .filter-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--heading);
+    }
+
+    /* Character Cards Grid */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .char-grid { grid-template-columns: 1fr; }
+      .char-hero { padding: 22px 20px; }
+    }
+
+    .char-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease;
+    }
+
+    .char-card:hover { transform: translateY(-2px); }
+
+    .char-portrait-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #808285;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .char-portrait-wrap.pending {
+      cursor: default;
+      background: linear-gradient(135deg, #6f737a 0%, #84888f 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      color: #F4F1EA;
+      gap: 8px;
+    }
+
+    .pending-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(22, 27, 36, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .pending-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .pending-sub {
+      font-size: 0.78rem;
+      opacity: 0.88;
+      max-width: 340px;
+      line-height: 1.45;
+    }
+
+    .char-portrait-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .char-portrait-wrap:hover img { transform: scale(1.03); }
+
+    .char-group-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(22, 27, 36, 0.76);
+      color: #FAF6EE;
+      backdrop-filter: blur(4px);
+    }
+
+    .char-height-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(184, 134, 11, 0.88);
+      color: #FFFDF8;
+    }
+
+    .char-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .char-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .char-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--heading);
+    }
+
+    .char-role {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-leaf);
+    }
+
+    .char-desc {
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .char-evidence {
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      padding-left: 11px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .char-pages {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .page-chip {
+      text-decoration: none;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .page-chip:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--heading);
+    }
+
+    .char-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .copy-prompt-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .copy-prompt-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--heading);
+    }
+
+    /* Height Lineup View */
+    .sheets-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hidden { display: none !important; }
+
+    .sheet-card, .height-scale-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 22px 24px 24px;
+    }
+
+    .sheet-card h3, .height-scale-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--heading);
+      margin-bottom: 12px;
+    }
+
+    .sheet-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .sheet-lineup-legend {
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .scale-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .height-bars {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(66px, 1fr));
+      gap: 8px;
+      align-items: end;
+      height: 270px;
+      padding: 18px 8px 8px;
+      overflow-x: auto;
+      background: repeating-linear-gradient(
+        to top,
+        transparent 0,
+        transparent 39px,
+        var(--border) 39px,
+        var(--border) 40px
+      );
+      border-bottom: 2px solid var(--border);
+    }
+
+    .h-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 5px;
+    }
+
+    .h-val {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .h-bar {
+      width: 34px;
+      border-radius: 7px 7px 2px 2px;
+      background: linear-gradient(180deg, var(--accent), var(--navy));
+      transition: opacity 0.15s ease;
+    }
+
+    .h-bar:hover { opacity: 0.85; }
+
+    .h-names-row {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(66px, 1fr));
+      gap: 8px;
+      padding: 10px 8px 0;
+      overflow-x: auto;
+    }
+
+    .h-name-cell {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--heading);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 14, 18, 0.84);
+      backdrop-filter: blur(6px);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-inner {
+      max-width: 1140px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .lightbox-inner img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .lightbox-caption {
+      padding: 16px 22px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .lightbox-caption h4 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.2rem;
+      color: var(--heading);
+      margin-bottom: 4px;
+    }
+
+    .lightbox-caption p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .lb-close {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 1.25rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1B2434;
+      color: #FAF6EE;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1500;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="btn nav-btn" href="index.html">← 원문 읽기</a>
+        <a class="brand" href="index.html">
+          <span class="brand-icon" aria-hidden="true">🐑</span>
+          <span>Jason &amp; the Golden Fleece</span>
+          <span class="brand-tag">캐릭터 일관성 시트</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="ctrl-group" role="group" aria-label="보기 방식">
+          <button class="btn active" id="viewCards" type="button">인물별 시트 (10)</button>
+          <button class="btn" id="viewHeight" type="button">키 비교 시트 (1)</button>
+        </div>
+
+        <div class="ctrl-group" role="group" aria-label="테마">
+          <button class="btn active" data-theme-btn="light" type="button" title="라이트 테마">☀️</button>
+          <button class="btn" data-theme-btn="sepia" type="button" title="세피아 종이 테마">📜</button>
+          <button class="btn" data-theme-btn="dark" type="button" title="다크 테마">🌙</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="char-page-main">
+    <section class="char-hero">
+      <div class="char-hero-eyebrow">Character Consistency Bible · Warm Watercolor &amp; Gouache</div>
+      <h1>Character Consistency Sheet — Jason and the Golden Fleece</h1>
+      <p>
+        원문의 실제 묘사(외짝 신발을 신은 제이슨, 반인반마 현자 케이론, 마법사 공주 메데이아, 눈먼 예언자 피네우스 등)를 바탕으로
+        <strong>주요 등장인물 10명</strong>의 얼굴·헤어·체형·의상·상대 신장을 16:9 단독 턴어라운드 시트와 전체 키 비교 라인업으로 고정한 일관성 페이지입니다.
+        각 카드의 파트 배지를 누르면 원문 읽기 페이지의 해당 장면으로 바로 이동합니다.
+      </p>
+    </section>
+
+    <div class="char-controls" id="filterBar">
+      <div class="filter-pills">
+        <button class="filter-pill active" data-group="all">전체 (10)</button>
+        <button class="filter-pill" data-group="heroes">아르고호 영웅들 (3)</button>
+        <button class="filter-pill" data-group="colchis">콜키스 왕실 (2)</button>
+        <button class="filter-pill" data-group="mentors">스승과 신들 (2)</button>
+        <button class="filter-pill" data-group="royalty">이올코스 왕실 (1)</button>
+        <button class="filter-pill" data-group="journey">항해 중 만난 인물 (2)</button>
+      </div>
+    </div>
+
+    <section class="char-grid" id="charGrid"></section>
+    <section class="sheets-stack hidden" id="heightStack"></section>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <img id="lbImg" alt="캐릭터 확대 이미지" />
+      <div class="lightbox-caption">
+        <div>
+          <h4 id="lbName"></h4>
+          <p id="lbDesc"></p>
+        </div>
+        <button class="lb-close" id="lbClose" type="button" aria-label="닫기">&times;</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/characters_ui.js"></script>
+  <script>
+    (() => {
+      const DATA = window.CHARACTER_DATA;
+      let currentGroup = 'all';
+
+      // Sync theme with index.html (localStorage key: jason_theme)
+      const themeBtns = document.querySelectorAll('[data-theme-btn]');
+      function setTheme(theme) {
+        const valid = ['light', 'sepia', 'dark'].includes(theme) ? theme : 'light';
+        document.documentElement.setAttribute('data-theme', valid);
+        localStorage.setItem('jason_theme', valid);
+        themeBtns.forEach(b => b.classList.toggle('active', b.dataset.themeBtn === valid));
+      }
+      setTheme(localStorage.getItem('jason_theme') || 'light');
+      themeBtns.forEach(btn => btn.addEventListener('click', () => setTheme(btn.dataset.themeBtn)));
+
+      const charGrid = document.getElementById('charGrid');
+      const heightStack = document.getElementById('heightStack');
+      const filterBar = document.getElementById('filterBar');
+      const toast = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      function renderCards() {
+        const list = currentGroup === 'all'
+          ? DATA.characters
+          : DATA.characters.filter(c => c.group === currentGroup);
+
+        charGrid.innerHTML = list.map(c => {
+          const cm = DATA.heightsCm[c.id] || '';
+          const mediaHtml = c.sheet
+            ? `<div class="char-portrait-wrap" data-id="${c.id}">
+                <img src="${c.sheet}" alt="${c.name} 캐릭터 턴어라운드 시트" loading="lazy" />
+                <span class="char-group-tag">${c.groupLabel}</span>
+                ${cm ? `<span class="char-height-tag">${cm} cm</span>` : ''}
+              </div>`
+            : `<div class="char-portrait-wrap pending">
+                <span class="char-group-tag">${c.groupLabel}</span>
+                ${cm ? `<span class="char-height-tag">${cm} cm</span>` : ''}
+                <span class="pending-badge">16:9 Sheet Blueprint · 생성 대기</span>
+                <div class="pending-title">${c.name}</div>
+                <div class="pending-sub">이미지 생성 쿼터 초기화 후 단독 턴어라운드 시트가 추가됩니다. 아래 버튼으로 표준 프롬프트를 복사할 수 있습니다.</div>
+              </div>`;
+          return `
+          <article class="char-card">
+            ${mediaHtml}
+            <div class="char-body">
+              <div class="char-header">
+                <h2 class="char-name">${c.name}</h2>
+              </div>
+              <div class="char-role">${c.role}</div>
+              <p class="char-desc">${c.visual}</p>
+              <p class="char-evidence">${c.evidence}</p>
+              <div class="char-pages">
+                ${c.sections.map(s => `<a class="page-chip" href="index.html#${s.id}" title="원문 ${s.label}로 이동">${s.label} ↗</a>`).join('')}
+              </div>
+              <div class="char-footer">
+                <button class="copy-prompt-btn" type="button" data-prompt="${c.prompt.replace(/"/g, '&quot;')}">📋 영문 일관성 프롬프트 복사</button>
+              </div>
+            </div>
+          </article>
+          `;
+        }).join('');
+      }
+
+      function renderHeightView() {
+        const sortedChars = [...DATA.characters]
+          .map(c => ({ ...c, cm: DATA.heightsCm[c.id] || 170 }))
+          .sort((a, b) => b.cm - a.cm);
+
+        const maxCm = 225;
+        const barsHtml = sortedChars.map(c => {
+          const hPx = Math.round((c.cm / maxCm) * 195);
+          return `
+            <div class="h-col" title="${c.name}: ${c.cm}cm (${c.role})">
+              <span class="h-val">${c.cm}</span>
+              <div class="h-bar" style="height:${hPx}px"></div>
+            </div>
+          `;
+        }).join('');
+
+        const namesHtml = sortedChars.map(c => `
+          <div class="h-name-cell" title="${c.name}">${c.name.replace(/^(King |Goddess )/, '')}</div>
+        `).join('');
+
+        const sheetsHtml = DATA.heightSheets.map(s => {
+          if (s.path) {
+            return `
+              <article class="sheet-card">
+                <h3>${s.title}</h3>
+                <img src="${s.path}" alt="${s.title}" class="zoomable-sheet" data-title="${s.title}" data-desc="${s.lineup}" loading="lazy" />
+                <p class="sheet-lineup-legend"><strong>좌→우 순서:</strong> ${s.lineup}</p>
+              </article>
+            `;
+          }
+          return `
+            <article class="sheet-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <h3 style="margin:0;">${s.title}</h3>
+                <button class="copy-prompt-btn" type="button" data-height-prompt="${(s.prompt || '').replace(/"/g, '&quot;')}">📋 키 비교 라인업 프롬프트 복사</button>
+              </div>
+              <p class="sheet-lineup-legend" style="margin-top:0;"><strong>좌→우 순서:</strong> ${s.lineup}</p>
+            </article>
+          `;
+        }).join('');
+
+        heightStack.innerHTML = `
+          <article class="height-scale-card">
+            <h3>전 등장인물 10명 신장 스케일 비교 (cm)</h3>
+            <p class="scale-sub">반인반마 켄타우로스 케이론(215cm)과 거구 영웅 헤라클레스(194cm)부터 소년 프릭소스(142cm)까지 전체 10명의 상대 신장 기준표입니다.</p>
+            <div class="height-bars">${barsHtml}</div>
+            <div class="h-names-row">${namesHtml}</div>
+          </article>
+        ` + sheetsHtml;
+      }
+
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentGroup = btn.dataset.group;
+          renderCards();
+        });
+      });
+
+      const viewCards = document.getElementById('viewCards');
+      const viewHeight = document.getElementById('viewHeight');
+
+      function setView(which) {
+        viewCards.classList.toggle('active', which === 'cards');
+        viewHeight.classList.toggle('active', which === 'height');
+        charGrid.classList.toggle('hidden', which !== 'cards');
+        filterBar.classList.toggle('hidden', which !== 'cards');
+        heightStack.classList.toggle('hidden', which !== 'height');
+      }
+
+      viewCards.addEventListener('click', () => setView('cards'));
+      viewHeight.addEventListener('click', () => setView('height'));
+
+      // Lightbox & Prompt Copy
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lbImg');
+      const lbName = document.getElementById('lbName');
+      const lbDesc = document.getElementById('lbDesc');
+
+      charGrid.addEventListener('click', async e => {
+        const copyBtn = e.target.closest('.copy-prompt-btn');
+        if (copyBtn) {
+          try {
+            await navigator.clipboard.writeText(copyBtn.dataset.prompt);
+            showToast('캐릭터 영문 일관성 프롬프트를 복사했습니다.');
+          } catch (_) {
+            showToast('복사에 실패했습니다.');
+          }
+          return;
+        }
+        const wrap = e.target.closest('.char-portrait-wrap');
+        if (wrap) {
+          const c = DATA.characters.find(x => x.id === wrap.dataset.id);
+          if (!c) return;
+          lbImg.src = c.sheet;
+          lbName.textContent = `${c.name} — ${c.role}`;
+          lbDesc.textContent = c.visual;
+          lightbox.classList.add('open');
+        }
+      });
+
+      heightStack.addEventListener('click', async e => {
+        const copyBtn = e.target.closest('[data-height-prompt]');
+        if (copyBtn) {
+          try {
+            await navigator.clipboard.writeText(copyBtn.dataset.heightPrompt);
+            showToast('키 비교 라인업 프롬프트를 복사했습니다.');
+          } catch (_) {
+            showToast('복사에 실패했습니다.');
+          }
+          return;
+        }
+        const img = e.target.closest('.zoomable-sheet');
+        if (!img) return;
+        lbImg.src = img.src;
+        lbName.textContent = img.dataset.title || '';
+        lbDesc.textContent = img.dataset.desc || '';
+        lightbox.classList.add('open');
+      });
+
+      document.getElementById('lbClose').addEventListener('click', () => lightbox.classList.remove('open'));
+      lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') lightbox.classList.remove('open'); });
+
+      renderCards();
+      renderHeightView();
+    })();
+  </script>
+</body>
+</html>
